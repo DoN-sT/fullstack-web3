@@ -1,0 +1,103 @@
+# ==============================================================
+# Certificate Registry - Subgraph Schema
+# ==============================================================
+# Defines the data model for indexing CertificateRegistry events.
+# Used by The Graph to create a queryable GraphQL API.
+# ==============================================================
+
+"""
+Represents an individual certificate issued on-chain.
+Stores both on-chain data and IPFS content hashes for
+tamper-proof verification.
+"""
+type Certificate @entity {
+  "Unique identifier (certificate ID from the smart contract)"
+  id: ID!
+
+  "On-chain certificate ID (uint256)"
+  certId: BigInt!
+
+  "Address of the issuer who created this certificate"
+  issuer: Issuer!
+
+  "Address of the recipient who received this certificate"
+  recipient: Recipient!
+
+  "IPFS CID of the certificate file (PDF, image, etc.)"
+  ipfsHash: String!
+
+  "IPFS CID of the metadata JSON"
+  metadataHash: String!
+
+  "Unix timestamp when the certificate was issued"
+  issuedAt: BigInt!
+
+  "Whether this certificate has been revoked"
+  revoked: Boolean!
+
+  "Unix timestamp when the certificate was revoked (null if not revoked)"
+  revokedAt: BigInt
+
+  "Block number of the issuance transaction"
+  blockNumber: BigInt!
+
+  "Transaction hash of the issuance transaction"
+  transactionHash: Bytes!
+}
+
+"""
+Aggregated entity for certificate issuers.
+Tracks total certificates issued by each address.
+"""
+type Issuer @entity {
+  "Issuer address (lowercase hex)"
+  id: ID!
+
+  "Issuer address as Bytes"
+  address: Bytes!
+
+  "Total number of certificates issued"
+  totalIssued: BigInt!
+
+  "List of certificates issued by this address"
+  certificates: [Certificate!]! @derivedFrom(field: "issuer")
+}
+
+"""
+Aggregated entity for certificate recipients.
+Tracks total certificates received by each address.
+"""
+type Recipient @entity {
+  "Recipient address (lowercase hex)"
+  id: ID!
+
+  "Recipient address as Bytes"
+  address: Bytes!
+
+  "Total number of certificates received"
+  totalReceived: BigInt!
+
+  "List of certificates received by this address"
+  certificates: [Certificate!]! @derivedFrom(field: "recipient")
+}
+
+"""
+Global statistics for the certificate registry.
+Single entity with id '1'.
+"""
+type RegistryStats @entity {
+  "Always '1' (singleton)"
+  id: ID!
+
+  "Total number of certificates issued"
+  totalCertificates: BigInt!
+
+  "Total number of unique issuers"
+  totalIssuers: BigInt!
+
+  "Total number of unique recipients"
+  totalRecipients: BigInt!
+
+  "Total number of revoked certificates"
+  totalRevoked: BigInt!
+}

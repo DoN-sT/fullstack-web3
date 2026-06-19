@@ -1,0 +1,33 @@
+specVersion: 1.0.0
+indexerHints:
+  prune: auto
+schema:
+  file: ./schema.graphql
+dataSources:
+  - kind: ethereum
+    name: CertificateRegistry
+    network: sepolia
+    source:
+      # Replace with your deployed proxy contract address
+      address: "0xYOUR_DEPLOYED_PROXY_ADDRESS"
+      abi: CertificateRegistry
+      # Replace with the block number of your deployment transaction
+      startBlock: 0
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      entities:
+        - Certificate
+        - Issuer
+        - Recipient
+        - RegistryStats
+      abis:
+        - name: CertificateRegistry
+          file: ./abis/CertificateRegistry.json
+      eventHandlers:
+        - event: CertificateIssued(indexed uint256,indexed address,indexed address,string,string,uint256)
+          handler: handleCertificateIssued
+        - event: CertificateRevoked(indexed uint256,indexed address,uint256)
+          handler: handleCertificateRevoked
+      file: ./src/mapping.ts
